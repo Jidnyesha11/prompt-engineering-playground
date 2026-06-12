@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -10,6 +9,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: gemini
+    description: Gemini AI chat operations
+  - name: prompts
+    description: Prompt history operations
 paths:
   /healthz:
     get:
@@ -24,6 +27,208 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /gemini/conversations:
+    get:
+      operationId: listGeminiConversations
+      tags: [gemini]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GeminiConversation"
+    post:
+      operationId: createGeminiConversation
+      tags: [gemini]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeminiConversationInput"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiConversation"
+  /gemini/conversations/{id}:
+    get:
+      operationId: getGeminiConversation
+      tags: [gemini]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiError"
+    delete:
+      operationId: deleteGeminiConversation
+      tags: [gemini]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiError"
+  /gemini/conversations/{id}/messages:
+    get:
+      operationId: listGeminiMessages
+      tags: [gemini]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GeminiMessage"
+    post:
+      operationId: sendGeminiMessage
+      tags: [gemini]
+      summary: Send a message and receive an AI response (SSE stream)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeminiMessageInput"
+      responses:
+        "200":
+          description: SSE stream of assistant response chunks
+          content:
+            text/event-stream: {}
+  /prompts/history:
+    get:
+      operationId: listPromptHistory
+      tags: [prompts]
+      summary: List all saved prompt sessions
+      responses:
+        "200":
+          description: List of prompt history entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PromptSession"
+    post:
+      operationId: savePromptSession
+      tags: [prompts]
+      summary: Save a prompt session to history
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromptSessionInput"
+      responses:
+        "201":
+          description: Saved session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromptSession"
+  /prompts/history/{id}:
+    delete:
+      operationId: deletePromptSession
+      tags: [prompts]
+      summary: Delete a prompt history entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiError"
+  /prompts/optimize:
+    post:
+      operationId: optimizePrompt
+      tags: [prompts]
+      summary: Optimize a prompt using Gemini AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OptimizeInput"
+      responses:
+        "200":
+          description: Optimization result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OptimizeOutput"
+  /prompts/compare:
+    post:
+      operationId: comparePrompts
+      tags: [prompts]
+      summary: Run two system prompts against same user prompt and stream both
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompareInput"
+      responses:
+        "200":
+          description: Comparison result with both responses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompareOutput"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +238,209 @@ components:
           type: string
       required:
         - status
-
+    GeminiConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        systemPrompt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - createdAt
+        - updatedAt
+    GeminiMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+    GeminiConversationInput:
+      type: object
+      properties:
+        title:
+          type: string
+        systemPrompt:
+          type: string
+      required:
+        - title
+    GeminiMessageInput:
+      type: object
+      properties:
+        content:
+          type: string
+        systemPrompt:
+          type: string
+      required:
+        - content
+    GeminiConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        systemPrompt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/GeminiMessage"
+      required:
+        - id
+        - title
+        - createdAt
+        - updatedAt
+        - messages
+    GeminiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    PromptSession:
+      type: object
+      properties:
+        id:
+          type: integer
+        systemPrompt:
+          type: string
+        userPrompt:
+          type: string
+        response:
+          type: string
+        model:
+          type: string
+        executionTimeMs:
+          type: integer
+        tokenCount:
+          type: ["integer", "null"]
+        isFavorite:
+          type: boolean
+        tags:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - systemPrompt
+        - userPrompt
+        - response
+        - model
+        - executionTimeMs
+        - isFavorite
+        - createdAt
+    PromptSessionInput:
+      type: object
+      properties:
+        systemPrompt:
+          type: string
+        userPrompt:
+          type: string
+        response:
+          type: string
+        model:
+          type: string
+        executionTimeMs:
+          type: integer
+        tokenCount:
+          type: integer
+        tags:
+          type: string
+      required:
+        - systemPrompt
+        - userPrompt
+        - response
+        - model
+        - executionTimeMs
+    OptimizeInput:
+      type: object
+      properties:
+        prompt:
+          type: string
+        systemPrompt:
+          type: string
+      required:
+        - prompt
+    OptimizeOutput:
+      type: object
+      properties:
+        improvedPrompt:
+          type: string
+        reasoning:
+          type: string
+        weaknesses:
+          type: string
+        score:
+          type: integer
+      required:
+        - improvedPrompt
+        - reasoning
+        - weaknesses
+        - score
+    CompareInput:
+      type: object
+      properties:
+        systemPromptA:
+          type: string
+        systemPromptB:
+          type: string
+        userPrompt:
+          type: string
+        model:
+          type: string
+      required:
+        - systemPromptA
+        - systemPromptB
+        - userPrompt
+    CompareOutput:
+      type: object
+      properties:
+        responseA:
+          type: string
+        responseB:
+          type: string
+        executionTimeMsA:
+          type: integer
+        executionTimeMsB:
+          type: integer
+        tokenCountA:
+          type: ["integer", "null"]
+        tokenCountB:
+          type: ["integer", "null"]
+      required:
+        - responseA
+        - responseB
+        - executionTimeMsA
+        - executionTimeMsB
