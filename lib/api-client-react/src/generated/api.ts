@@ -32,7 +32,8 @@ import type {
   OptimizeInput,
   OptimizeOutput,
   PromptSession,
-  PromptSessionInput
+  PromptSessionInput,
+  ToggleFavoriteInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -785,6 +786,78 @@ export const useDeletePromptSession = <TError = ErrorType<GeminiError>,
         TContext
       > => {
       return useMutation(getDeletePromptSessionMutationOptions(options));
+    }
+
+export const getTogglePromptFavoriteUrl = (id: number,) => {
+
+
+
+
+  return `/api/prompts/history/${id}/favorite`
+}
+
+/**
+ * @summary Toggle the favorite status of a prompt session
+ */
+export const togglePromptFavorite = async (id: number,
+    toggleFavoriteInput: ToggleFavoriteInput, options?: RequestInit): Promise<PromptSession> => {
+
+  return customFetch<PromptSession>(getTogglePromptFavoriteUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      toggleFavoriteInput,)
+  }
+);}
+
+
+
+
+export const getTogglePromptFavoriteMutationOptions = <TError = ErrorType<GeminiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof togglePromptFavorite>>, TError,{id: number;data: BodyType<ToggleFavoriteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof togglePromptFavorite>>, TError,{id: number;data: BodyType<ToggleFavoriteInput>}, TContext> => {
+
+const mutationKey = ['togglePromptFavorite'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof togglePromptFavorite>>, {id: number;data: BodyType<ToggleFavoriteInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  togglePromptFavorite(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TogglePromptFavoriteMutationResult = NonNullable<Awaited<ReturnType<typeof togglePromptFavorite>>>
+    export type TogglePromptFavoriteMutationBody = BodyType<ToggleFavoriteInput>
+    export type TogglePromptFavoriteMutationError = ErrorType<GeminiError>
+
+    /**
+ * @summary Toggle the favorite status of a prompt session
+ */
+export const useTogglePromptFavorite = <TError = ErrorType<GeminiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof togglePromptFavorite>>, TError,{id: number;data: BodyType<ToggleFavoriteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof togglePromptFavorite>>,
+        TError,
+        {id: number;data: BodyType<ToggleFavoriteInput>},
+        TContext
+      > => {
+      return useMutation(getTogglePromptFavoriteMutationOptions(options));
     }
 
 export const getOptimizePromptUrl = () => {

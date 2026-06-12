@@ -19,3 +19,4 @@ export * from './optimizeInput';
 export * from './optimizeOutput';
 export * from './promptSession';
 export * from './promptSessionInput';
+export * from './toggleFavoriteInput';

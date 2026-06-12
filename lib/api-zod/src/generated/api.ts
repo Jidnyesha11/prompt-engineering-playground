@@ -141,6 +141,31 @@ export const DeletePromptSessionParams = zod.object({
 
 
 /**
+ * @summary Toggle the favorite status of a prompt session
+ */
+export const TogglePromptFavoriteParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const TogglePromptFavoriteBody = zod.object({
+  "isFavorite": zod.boolean()
+})
+
+export const TogglePromptFavoriteResponse = zod.object({
+  "id": zod.number(),
+  "systemPrompt": zod.string(),
+  "userPrompt": zod.string(),
+  "response": zod.string(),
+  "model": zod.string(),
+  "executionTimeMs": zod.number(),
+  "tokenCount": zod.number().nullish(),
+  "isFavorite": zod.boolean(),
+  "tags": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
  * @summary Optimize a prompt using Gemini AI
  */
 export const OptimizePromptBody = zod.object({

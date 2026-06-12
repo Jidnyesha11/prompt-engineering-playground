@@ -7,6 +7,8 @@ import {
   SavePromptSessionBody,
   OptimizePromptBody,
   ComparePromptsBody,
+  TogglePromptFavoriteParams,
+  TogglePromptFavoriteBody,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
@@ -47,6 +49,29 @@ router.delete("/prompts/history/:id", async (req, res): Promise<void> => {
     return;
   }
   res.sendStatus(204);
+});
+
+router.patch("/prompts/history/:id/favorite", async (req, res): Promise<void> => {
+  const params = TogglePromptFavoriteParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const body = TogglePromptFavoriteBody.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: body.error.message });
+    return;
+  }
+  const [updated] = await db
+    .update(promptSessions)
+    .set({ isFavorite: body.data.isFavorite })
+    .where(eq(promptSessions.id, params.data.id))
+    .returning();
+  if (!updated) {
+    res.status(404).json({ error: "Session not found" });
+    return;
+  }
+  res.json(updated);
 });
 
 router.post("/prompts/optimize", async (req, res): Promise<void> => {

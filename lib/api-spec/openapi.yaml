@@ -193,6 +193,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/GeminiError"
+  /prompts/history/{id}/favorite:
+    patch:
+      operationId: togglePromptFavorite
+      tags: [prompts]
+      summary: Toggle the favorite status of a prompt session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ToggleFavoriteInput"
+      responses:
+        "200":
+          description: Updated session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromptSession"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiError"
   /prompts/optimize:
     post:
       operationId: optimizePrompt
@@ -361,6 +391,13 @@ components:
         - executionTimeMs
         - isFavorite
         - createdAt
+    ToggleFavoriteInput:
+      type: object
+      properties:
+        isFavorite:
+          type: boolean
+      required:
+        - isFavorite
     PromptSessionInput:
       type: object
       properties:

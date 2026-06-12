@@ -65,6 +65,10 @@ export interface PromptSession {
   createdAt: string;
 }
 
+export interface ToggleFavoriteInput {
+  isFavorite: boolean;
+}
+
 export interface PromptSessionInput {
   systemPrompt: string;
   userPrompt: string;

@@ -110,6 +110,21 @@ export default function Playground() {
     }
   };
 
+  // Load a session from history if one was stored
+  useEffect(() => {
+    const raw = sessionStorage.getItem("loadSession");
+    if (raw) {
+      try {
+        const { systemPrompt: sp, userPrompt: up } = JSON.parse(raw);
+        if (sp !== undefined) setSystemPrompt(sp);
+        if (up !== undefined) setUserPrompt(up);
+      } catch {
+        // ignore
+      }
+      sessionStorage.removeItem("loadSession");
+    }
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
