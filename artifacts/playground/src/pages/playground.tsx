@@ -7,8 +7,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Play, Copy, X, Loader2, Save, Download } from "lucide-react";
+import { Play, Copy, X, Loader2, LayoutTemplate } from "lucide-react";
 import { useCreateGeminiConversation, useSavePromptSession } from "@workspace/api-client-react";
+import { TemplatesModal } from "@/components/templates-modal";
+import type { PromptTemplate } from "@/data/templates";
 
 export default function Playground() {
   const [systemPrompt, setSystemPrompt] = useState("");
@@ -16,7 +18,16 @@ export default function Playground() {
   const [response, setResponse] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [stats, setStats] = useState({ time: 0, tokens: 0 });
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const { toast } = useToast();
+
+  function handleTemplateSelect(template: PromptTemplate) {
+    setSystemPrompt(template.systemPrompt);
+    if (template.exampleUserPrompt) {
+      setUserPrompt(template.exampleUserPrompt);
+    }
+    toast({ description: `Loaded: ${template.name}` });
+  }
 
   const createConversation = useCreateGeminiConversation();
   const saveSession = useSavePromptSession();
@@ -112,9 +123,24 @@ export default function Playground() {
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
+      <TemplatesModal
+        open={templatesOpen}
+        onOpenChange={setTemplatesOpen}
+        onSelect={handleTemplateSelect}
+      />
+
       <div className="h-12 border-b border-border bg-muted/30 px-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-xs font-medium px-2 py-1 rounded bg-primary/10 text-primary">gemini-2.5-flash</span>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 text-xs gap-1.5"
+            onClick={() => setTemplatesOpen(true)}
+          >
+            <LayoutTemplate className="w-3.5 h-3.5" />
+            Templates
+          </Button>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground hidden sm:inline-flex items-center gap-1">
