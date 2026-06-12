@@ -1,0 +1,753 @@
+Use this as a single master prompt in Replit AI. It is written as if a senior Staff Engineer, Product Architect, and Prompt Engineer is instructing an AI agent to build the complete project from scratch.
+
+:::writing{variant="document" id="58271"}
+
+ROLE
+
+You are a Staff Software Engineer, Senior Prompt Engineer, Product Designer, and Full-Stack Architect with 10+ years of experience building AI products.
+
+Your task is to build a production-ready Prompt Engineering Playground similar to OpenAI Playground and Anthropic Console.
+
+The application must be modern, responsive, scalable, well-documented, and ready for GitHub deployment.
+
+Project Name:
+
+prompt-engineering-playground
+
+Repository Name:
+
+prompt-engineering-playground
+
+
+---
+
+TECH STACK
+
+Frontend:
+
+React 18
+
+Vite
+
+TypeScript
+
+Tailwind CSS
+
+Shadcn UI
+
+Lucide Icons
+
+
+AI Integration:
+
+Anthropic Claude API
+
+
+State Management:
+
+React Context API
+
+Custom Hooks
+
+
+Storage:
+
+localStorage
+
+
+Code Quality:
+
+ESLint
+
+Prettier
+
+
+Deployment Ready:
+
+Replit
+
+Vercel
+
+
+
+---
+
+PRODUCT GOAL
+
+Build a Prompt Engineering Playground where users can:
+
+1. Write system prompts
+
+
+2. Write user prompts
+
+
+3. Send prompts to Claude
+
+
+4. View streamed AI responses
+
+
+5. Compare multiple system prompts
+
+
+6. Optimize prompts using Claude
+
+
+7. Save prompt history
+
+
+8. Reuse previous prompts
+
+
+9. Export prompts
+
+
+10. Clear workspace
+
+
+
+The UI should feel like a premium AI product.
+
+
+---
+
+APPLICATION STRUCTURE
+
+Create the following folder structure:
+
+src/
+
+components/ PromptEditor.tsx SystemPrompt.tsx UserPrompt.tsx ResponsePanel.tsx CompareMode.tsx PromptHistory.tsx OptimizePrompt.tsx Navbar.tsx Sidebar.tsx LoadingAnimation.tsx
+
+hooks/ useClaude.ts useLocalStorage.ts useStreaming.ts
+
+context/ PromptContext.tsx
+
+services/ anthropic.ts
+
+types/ prompt.ts
+
+utils/ exportPrompt.ts dateFormatter.ts
+
+pages/ Home.tsx
+
+App.tsx
+
+
+---
+
+ENVIRONMENT VARIABLES
+
+Create .env example
+
+VITE_ANTHROPIC_API_KEY=
+
+Never hardcode API keys.
+
+Use environment variables only.
+
+
+---
+
+APPLICATION LAYOUT
+
+Create a modern dashboard layout.
+
+Top Navbar
+
+Contains:
+
+App Logo
+
+App Name
+
+Compare Toggle
+
+Theme Toggle
+
+Export Button
+
+
+Left Sidebar
+
+Contains:
+
+Prompt History
+
+Saved Sessions
+
+Recent Optimizations
+
+
+Main Workspace
+
+Split Screen Layout
+
+Left Panel
+
+Prompt Editor
+
+Right Panel
+
+Response Viewer
+
+Width Ratio:
+
+50 / 50
+
+Resizable Divider
+
+
+---
+
+FEATURE 1
+
+PROMPT EDITOR
+
+Build two textareas.
+
+System Prompt
+
+Placeholder:
+
+"You are an expert assistant..."
+
+User Prompt
+
+Placeholder:
+
+"Ask anything..."
+
+Features:
+
+Auto resize
+
+Character counter
+
+Syntax highlighting style
+
+Copy button
+
+Clear button
+
+
+
+---
+
+FEATURE 2
+
+CLAUDE API INTEGRATION
+
+Create anthropic service.
+
+Use Claude Messages API.
+
+Model:
+
+claude-sonnet
+
+When user clicks Run:
+
+Send:
+
+{ system: systemPrompt, messages: [ { role: "user", content: userPrompt } ] }
+
+Display response.
+
+Handle:
+
+Loading
+
+Errors
+
+Empty states
+
+API failures
+
+
+
+---
+
+FEATURE 3
+
+STREAMING RESPONSES
+
+Implement streaming.
+
+Requirements:
+
+Token-by-token rendering
+
+Typewriter effect
+
+Auto scroll
+
+Stop generation button
+
+
+UI should update in real time.
+
+
+---
+
+FEATURE 4
+
+COMPARE MODE
+
+Add Compare Toggle.
+
+When enabled:
+
+Display:
+
+Left System Prompt A
+
+Right System Prompt B
+
+Single User Prompt
+
+When Run Compare is clicked:
+
+Send both prompts simultaneously.
+
+Layout:
+
+
+---
+
+Prompt A | Prompt B
+
+Output A | Output B
+
+Display:
+
+Generation Time
+
+Token Count
+
+Cost Estimate
+
+
+for each result.
+
+
+---
+
+FEATURE 5
+
+PROMPT OPTIMIZER
+
+Add Optimize Button.
+
+When clicked:
+
+Send this instruction to Claude:
+
+"You are an elite prompt engineer.
+
+Analyze the prompt below.
+
+Return:
+
+1. Improved Prompt
+
+
+2. Why it is better
+
+
+3. Weaknesses of original prompt
+
+
+4. Optimization score out of 10
+
+
+
+Prompt: {{PROMPT}} "
+
+Display result inside modal.
+
+Include:
+
+Copy Improved Prompt
+
+Replace Current Prompt
+
+
+buttons.
+
+
+---
+
+FEATURE 6
+
+PROMPT HISTORY
+
+Store every execution.
+
+Save:
+
+timestamp system prompt user prompt response
+
+Persist in localStorage.
+
+Display in Sidebar.
+
+Features:
+
+Search
+
+Delete
+
+Reload Session
+
+Favorite Prompt
+
+
+
+---
+
+FEATURE 7
+
+EXPORT
+
+Allow exporting:
+
+JSON
+
+Format:
+
+{ systemPrompt:"", userPrompt:"", response:"", date:"" }
+
+Also support:
+
+Markdown Export
+
+Structure:
+
+System Prompt
+
+...
+
+User Prompt
+
+...
+
+Response
+
+...
+
+
+---
+
+FEATURE 8
+
+DARK MODE
+
+Implement:
+
+Light Mode
+
+Dark Mode
+
+
+Persist preference in localStorage.
+
+Use Tailwind dark mode.
+
+
+---
+
+FEATURE 9
+
+PROMPT ANALYTICS
+
+Show metrics:
+
+Prompt Length
+
+Response Length
+
+Execution Time
+
+Estimated Tokens
+
+Estimated Cost
+
+
+Display below outputs.
+
+
+---
+
+FEATURE 10
+
+ERROR HANDLING
+
+Handle:
+
+Missing API Key
+
+Rate Limits
+
+Network Errors
+
+Invalid Responses
+
+Show user-friendly toast notifications.
+
+
+---
+
+FEATURE 11
+
+USER EXPERIENCE
+
+Add:
+
+Keyboard Shortcuts
+
+Ctrl + Enter
+
+Run Prompt
+
+Ctrl + Shift + O
+
+Optimize Prompt
+
+Ctrl + K
+
+Focus Prompt Input
+
+Add tooltips everywhere.
+
+
+---
+
+FEATURE 12
+
+LOADING EXPERIENCE
+
+Create premium loading states.
+
+Examples:
+
+"Thinking..."
+
+"Analyzing Prompt..."
+
+"Optimizing..."
+
+"Generating Response..."
+
+Animated dots.
+
+
+---
+
+FEATURE 13
+
+RESPONSIVE DESIGN
+
+Desktop
+
+Split Screen
+
+Tablet
+
+60/40 layout
+
+Mobile
+
+Stack vertically
+
+Prompt Editor
+
+Response Viewer
+
+History collapses into drawer.
+
+
+---
+
+FEATURE 14
+
+CODE QUALITY
+
+Requirements:
+
+Strict TypeScript
+
+Reusable components
+
+No duplicated code
+
+Custom hooks
+
+Clean architecture
+
+Proper comments
+
+Production ready
+
+
+
+---
+
+FEATURE 15
+
+README
+
+Generate comprehensive README containing:
+
+Project Overview
+
+Features
+
+Installation
+
+Environment Setup
+
+Claude API Setup
+
+Running Locally
+
+Deployment to Replit
+
+Deployment to Vercel
+
+Folder Structure
+
+Screenshots Section
+
+Future Improvements
+
+
+---
+
+BONUS FEATURES
+
+Implement if possible:
+
+1. Prompt Templates Library
+
+
+
+Examples:
+
+Marketing
+
+Coding
+
+Research
+
+Education
+
+Business
+
+
+2. Prompt Versioning
+
+
+
+v1 v2 v3
+
+3. Response Comparison Metrics
+
+
+4. Token Usage Visualization
+
+
+5. AI Prompt Suggestions
+
+
+6. Session Management
+
+
+7. Import Prompt JSON
+
+
+8. Prompt Tags
+
+
+9. Search History
+
+
+10. Copy Entire Conversation
+
+
+
+
+---
+
+ACCEPTANCE CRITERIA
+
+The application is complete only when:
+
+✓ Split-screen prompt playground works
+
+✓ Claude API integration works
+
+✓ Streaming works
+
+✓ Compare mode works
+
+✓ Prompt optimizer works
+
+✓ History persists in localStorage
+
+✓ Export works
+
+✓ Responsive design works
+
+✓ Dark mode works
+
+✓ GitHub-ready codebase exists
+
+✓ README generated
+
+✓ No TypeScript errors
+
+✓ No build errors
+
+✓ Production build succeeds
+
+
+---
+
+FINAL TASK
+
+After building:
+
+1. Generate all source code
+
+
+2. Generate package.json
+
+
+3. Generate .env.example
+
+
+4. Generate README.md
+
+
+5. Verify build
+
+
+6. Fix all errors automatically
+
+
+7. Initialize Git repository
+
+
+8. Create first commit
+
+
+
+Commit Message:
+
+feat: initial prompt engineering playground release
+
+Provide complete runnable code and do not leave placeholders or TODOs. :::
+
+This prompt is strong enough to get Replit AI to generate an MVP-to-production-grade Prompt Engineering Playground in one pass. For even better results, break execution into phases (Architecture → UI → Claude API → Streaming → Compare Mode → Optimization → History → Testing) and have Replit complete and verify each phase before moving to the next.
